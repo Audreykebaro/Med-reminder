@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - MedReminder{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<div class="mb-8">
+    <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-3xl p-8 text-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
+        <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-12 -translate-x-12"></div>
+        
+        <div class="relative z-10">
+            <div class="flex items-center space-x-4 mb-4">
+                <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center">
+                    <i class="fas fa-heart text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold mb-1">Welcome back, {{ current_user.username }}!</h1>
+                    <p class="text-blue-100">Let's keep track of your medications together</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Countdown Timer Section -->
+{% if medications %}
+<div class="mb-8">
+    <div class="bg-white rounded-3xl shadow-xl p-8 card-hover">
+        <div class="flex items-center space-x-3 mb-6">
+            <div class="w-10 h-10 bg-gradient-to-r from-red-500 to-pink-600 rounded-xl flex items-center justify-center">
+                <i class="fas fa-clock text-white"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900">Next Medication Reminder</h2>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-gradient-to-r from-red-500 to-pink-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <span class="text-white text-xl font-bold" id="hours">00</span>
+                </div>
+                <p class="text-sm text-gray-600">Hours</p>
+            </div>
+            <div class="text-center">
+                <div class="w-16 h-16 bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <span class="text-white text-xl font-bold" id="minutes">00</span>
+                </div>
+                <p class="text-sm text-gray-600">Minutes</p>
+            </div>
+            <div class="text-center">
+                <div class="w-16 h-16 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <span class="text-white text-xl font-bold" id="seconds">00</span>
+                </div>
+                <p class="text-sm text-gray-600">Seconds</p>
+            </div>
+            <div class="text-center">
+                <div class="w-16 h-16 bg-gradient-to-r from-green-500 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <i class="fas fa-pills text-white text-xl"></i>
+                </div>
+                <p class="text-sm text-gray-600">Next Dose</p>
+            </div>
+        </div>
+        
+        <div class="text-center">
+            <p class="text-lg font-semibold text-gray-900 mb-2">
+                <i class="fas fa-pills text-blue-500 mr-2"></i>
+                <span id="nextMedication">Loading...</span>
+            </p>
+            <p class="text-gray-600">
+                <i class="fas fa-clock text-orange-500 mr-1"></i>
+                <span id="nextTime">Loading...</span>
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Statistics Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Active Medications</p>
+                <p class="text-3xl font-bold text-gray-900">{{ medications|length }}</p>
+            </div>
+            <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                <i class="fas fa-pills text-white"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Reminders Today</p>
+                <p class="text-3xl font-bold text-gray-900">
+                    <i class="fas fa-clock text-yellow-500"></i>
+                </p>
+            </div>
+            <div class="w-12 h-12 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center">
+                <i class="fas fa-bell text-white"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-2xl shadow-lg p-6 card-hover">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">SMS Connected</p>
+                <p class="text-3xl font-bold text-gray-900">
+                    <i class="fas fa-sms text-green-500"></i>
+                </p>
+            </div>
+            <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center">
+                <i class="fas fa-sms text-white"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Medications Section -->
+<div class="bg-white rounded-3xl shadow-xl p-8 mb-8">
+    <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                <i class="fas fa-pills text-white"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900">Your Medications</h2>
+        </div>
+        <a href="{{ url_for('add_medication') }}" 
+           class="btn-primary text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300">
+            <i class="fas fa-plus mr-2"></i>Add Medication
+        </a>
+    </div>
+
+    {% if medications %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for medication in medications %}
+            <div class="medication-card rounded-2xl p-6 text-white relative overflow-hidden card-hover">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="text-2xl font-bold text-yellow-300">
+                        <i class="fas fa-clock mr-2"></i>{{ medication.time_of_day }}
+                    </div>
+                    <form method="POST" action="{{ url_for('delete_medication', medication_id=medication.id) }}" 
+                          style="display: inline;" onsubmit="return confirm('Are you sure you want to deactivate this medication?')">
+                        <button type="submit" class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors">
+                            <i class="fas fa-times text-white text-sm"></i>
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="mb-4">
+                    <h3 class="text-xl font-bold mb-2">
+                        <i class="fas fa-pills mr-2"></i>{{ medication.name }}
+                    </h3>
+                    <p class="text-blue-100 text-lg">
+                        <i class="fas fa-ruler mr-2"></i>{{ medication.dosage }}
+                    </p>
+                </div>
+                
+                <div class="mb-4">
+                    <span class="inline-block bg-white/20 rounded-full px-3 py-1 text-sm">
+                        <i class="fas fa-calendar mr-1"></i>{{ medication.frequency }}
+                    </span>
+                </div>
+                
+                <div class="text-sm text-blue-100">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Reminders sent via SMS to {{ current_user.whatsapp_number }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-12">
+            <div class="w-24 h-24 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-pills text-4xl text-gray-400"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">No medications added yet</h3>
+            <p class="text-gray-600 mb-6">Start by adding your first medication to receive SMS reminders</p>
+            <a href="{{ url_for('add_medication') }}" 
+               class="btn-primary text-white font-semibold py-3 px-8 rounded-xl text-lg transition-all duration-300">
+                <i class="fas fa-plus mr-2"></i>Add Your First Medication
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Quick Actions & Tips -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Tips Card -->
+    <div class="bg-white rounded-3xl shadow-xl p-8 card-hover">
+        <div class="flex items-center space-x-3 mb-6">
+            <div class="w-10 h-10 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center">
+                <i class="fas fa-lightbulb text-white"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900">Tips for Better Medication Management</h3>
+        </div>
+        
+        <div class="space-y-4">
+            <div class="flex items-start space-x-3">
+                <div class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <i class="fas fa-check text-green-600 text-xs"></i>
+                </div>
+                <p class="text-gray-700">Take medications at the same time each day</p>
+            </div>
+            <div class="flex items-start space-x-3">
+                <div class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <i class="fas fa-check text-green-600 text-xs"></i>
+                </div>
+                <p class="text-gray-700">Keep medications in a visible, accessible location</p>
+            </div>
+            <div class="flex items-start space-x-3">
+                <div class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <i class="fas fa-check text-green-600 text-xs"></i>
+                </div>
+                <p class="text-gray-700">Use pill organizers for multiple medications</p>
+            </div>
+            <div class="flex items-start space-x-3">
+                <div class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <i class="fas fa-check text-green-600 text-xs"></i>
+                </div>
+                <p class="text-gray-700">Always check with your doctor before stopping any medication</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Help Card -->
+    <div class="bg-white rounded-3xl shadow-xl p-8 card-hover">
+        <div class="flex items-center space-x-3 mb-6">
+            <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                <i class="fas fa-question-circle text-white"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900">Need Help?</h3>
+        </div>
+        
+        <div class="space-y-4">
+            <a href="{{ url_for('add_medication') }}" 
+               class="block w-full text-left p-4 border-2 border-blue-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all duration-200">
+                <i class="fas fa-plus text-blue-500 mr-3"></i>
+                <span class="font-semibold text-gray-900">Add New Medication</span>
+            </a>
+            
+            <button onclick="showHelp()" 
+                    class="block w-full text-left p-4 border-2 border-gray-200 rounded-xl hover:border-gray-500 hover:bg-gray-50 transition-all duration-200">
+                <i class="fas fa-question text-gray-500 mr-3"></i>
+                <span class="font-semibold text-gray-900">How to Use</span>
+            </button>
+            
+            <button onclick="showEmergency()" 
+                    class="block w-full text-left p-4 border-2 border-red-200 rounded-xl hover:border-red-500 hover:bg-red-50 transition-all duration-200">
+                <i class="fas fa-phone text-red-500 mr-3"></i>
+                <span class="font-semibold text-gray-900">Emergency Contacts</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Countdown timer functionality
+function updateCountdown() {
+    // Get medications from the page data
+    const medicationCards = document.querySelectorAll('.medication-card');
+    
+    if (medicationCards.length === 0) {
+        return;
+    }
+    
+    const now = new Date();
+    let nextMedication = null;
+    let nextTime = null;
+    let minDiff = Infinity;
+    
+    // Find the next medication from the DOM
+    medicationCards.forEach(card => {
+        const timeElement = card.querySelector('.text-yellow-300');
+        const nameElement = card.querySelector('.text-xl.font-bold');
+        
+        if (timeElement && nameElement) {
+            const timeString = timeElement.textContent.replace(/[^\d:]/g, '');
+            const [hours, minutes] = timeString.split(':').map(Number);
+            const medTime = new Date();
+            medTime.setHours(hours, minutes, 0, 0);
+            
+            // If the time has passed today, set it for tomorrow
+            if (medTime <= now) {
+                medTime.setDate(medTime.getDate() + 1);
+            }
+            
+            const diff = medTime - now;
+            if (diff < minDiff) {
+                minDiff = diff;
+                nextMedication = {
+                    name: nameElement.textContent.replace(/[^\w\s]/g, '').trim(),
+                    time_of_day: timeString
+                };
+                nextTime = medTime;
+            }
+        }
+    });
+    
+    if (nextMedication && nextTime) {
+        // Update medication info
+        document.getElementById('nextMedication').textContent = nextMedication.name;
+        document.getElementById('nextTime').textContent = nextMedication.time_of_day;
+        
+        // Update countdown
+        const updateTimer = () => {
+            const now = new Date();
+            const diff = nextTime - now;
+            
+            if (diff <= 0) {
+                // Time has passed, recalculate
+                updateCountdown();
+                return;
+            }
+            
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+        };
+        
+        updateTimer();
+        setInterval(updateTimer, 1000);
+    }
+}
+
+// Initialize countdown when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    updateCountdown();
+});
+
+function showHelp() {
+    alert('How to use MedReminder:\n\n1. Add your medications with dosage and timing\n2. Receive SMS reminders at scheduled times\n3. Mark medications as taken when you receive reminders\n4. Keep your phone number updated for notifications');
+}
+
+function showEmergency() {
+    alert('Emergency Contacts:\n\n• Call 999 for medical emergencies in Kenya\n• Contact your doctor for medication questions\n• Keep a list of emergency contacts handy\n• Always carry your medication list');
+}
+</script>
+{% endblock %}
+
+

@@ -1,0 +1,14 @@
+# Flask Configuration
+SECRET_KEY=your-secret-key-here
+FLASK_ENV=development
+
+# Database Configuration
+DATABASE_URL=mysql+mysqlconnector://root:password@localhost:3306/med_reminder
+
+# Africa's Talking SMS Configuration
+AFRICASTALKING_USERNAME=MedReminder
+AFRICASTALKING_API_KEY=atsk_69890f91e8184371fb88757434444e40d75ca4522be0b1e7b089ecc6075f0e77b62d60e0
+
+# Optional: For production, you might want to add:
+# FLASK_ENV=production
+# DATABASE_URL=your_production_database_url
